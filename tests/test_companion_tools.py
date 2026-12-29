@@ -564,7 +564,11 @@ def test_run_command_times_out_and_reports_missing_programs(monkeypatch) -> None
 
 def test_process_argv_reads_this_process_and_ignores_missing_ones() -> None:
     argv = tools.process_argv(os.getpid())
-    assert argv and "python" in os.path.basename(argv[0])
+    # pytest-xdist workers rename themselves through setproctitle when it is
+    # installed, so the first word is not always the interpreter.
+    assert argv and (
+        "python" in os.path.basename(argv[0]) or argv[0].startswith("[pytest-xdist")
+    )
     assert tools.process_argv(2**22 + 12345) is None
 
 

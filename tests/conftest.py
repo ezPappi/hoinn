@@ -13,6 +13,12 @@ import sys
 import tempfile
 import threading
 
+# Fixtures write plugin manifests with plain write_text(), and the backend
+# rejects group-writable manifests. Ubuntu and Debian default to umask 002
+# (user private groups), which would make those fixtures group-writable and
+# fail the plugin tests on the developer's machine but not in CI.
+os.umask(0o022)
+
 # Before anything imports blueferry.config: its default paths are the
 # operator's real configuration, history, and contact cache. Point them at a
 # throwaway tree so even a test that undoes its own isolation cannot reach
